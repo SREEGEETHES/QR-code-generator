@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kactii QR Generator</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+
+<body>
+
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">&#9680;</button>
+
+    <div class="container">
+
+        <h1>QR Code Generator</h1>
+        <p class="subtitle">Generate QR codes from text or URLs</p>
+
+        {% if qr_image %}
+        <div class="qr-display">
+            <img src="data:image/png;base64,{{ qr_image }}" alt="Generated QR Code" id="qrImage">
+            <button class="download-btn" onclick="downloadQR()" title="Download QR code">Download PNG</button>
+        </div>
+        {% endif %}
+
+        <form action="/" method="POST">
+            <div class="input-group">
+                <label for="input_text">Text or URL</label>
+                <textarea id="input_text" name="input_text" rows="3"
+                    placeholder="Enter text, URL, or any data to encode">{{ input_text }}</textarea>
+            </div>
+
+            <div class="options-grid">
+                <div class="input-group">
+                    <label for="error_level">Error Correction</label>
+                    <select id="error_level" name="error_level">
+                        <option value="L" {% if error_level=="L" %}selected{% endif %}>Low (7%)</option>
+                        <option value="M" {% if error_level=="M" %}selected{% endif %}>Medium (15%)</option>
+                        <option value="Q" {% if error_level=="Q" %}selected{% endif %}>Quartile (25%)</option>
+                        <option value="H" {% if error_level=="H" %}selected{% endif %}>High (30%)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="box_size">Box Size</label>
+                    <select id="box_size" name="box_size">
+                        <option value="5" {% if box_size=="5" %}selected{% endif %}>Small (5)</option>
+                        <option value="10" {% if box_size=="10" %}selected{% endif %}>Medium (10)</option>
+                        <option value="15" {% if box_size=="15" %}selected{% endif %}>Large (15)</option>
+                        <option value="20" {% if box_size=="20" %}selected{% endif %}>X-Large (20)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="border_size">Border</label>
+                    <select id="border_size" name="border_size">
+                        <option value="2" {% if border_size=="2" %}selected{% endif %}>Thin (2)</option>
+                        <option value="4" {% if border_size=="4" %}selected{% endif %}>Normal (4)</option>
+                        <option value="6" {% if border_size=="6" %}selected{% endif %}>Wide (6)</option>
+                        <option value="8" {% if border_size=="8" %}selected{% endif %}>Extra Wide (8)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="generate-btn">Generate QR Code</button>
+        </form>
+    </div>
+
+    <div class="toast" id="toast">Downloaded!</div>
+
+    <script>
+        // Load theme preference
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.body.classList.add('light');
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light');
+            const theme = document.body.classList.contains('light') ? 'light' : 'dark';
+            localStorage.setItem('theme', theme);
+        }
+
+        function downloadQR() {
+            const img = document.getElementById('qrImage');
+            if (!img) return;
+
+            const link = document.createElement('a');
+            link.download = 'qrcode.png';
+            link.href = img.src;
+            link.click();
+
+            // Show toast
+            var toast = document.getElementById("toast");
+            toast.classList.add("show");
+            setTimeout(function () {
+                toast.classList.remove("show");
+            }, 2000);
+        }
+    </script>
+</body>
+
+</html>
